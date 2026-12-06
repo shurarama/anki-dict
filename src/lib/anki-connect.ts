@@ -1,5 +1,5 @@
 import type { WordEntry } from './types';
-import { formatDefinitions, formatExamples, getFullAudioUrl } from './csv-exporter';
+import { formatDefinitions, getFullAudioUrl } from './csv-exporter';
 import { ANKI_TEMPLATE_SECTIONS, AUDIO_TEMPLATE_MARKER, LEGACY_BACK_TEMPLATE } from './anki-template';
 import { getSettings } from './storage';
 import { arrayBufferToBase64 } from './utils';
@@ -131,7 +131,7 @@ function wordToNoteFields(word: WordEntry): Record<string, string> {
     'British Audio': getFullAudioUrl(word.pronunciations.uk?.audioUrl),
     'American Audio': getFullAudioUrl(word.pronunciations.us?.audioUrl),
     'Definitions': formatDefinitions(word),
-    'Examples': formatExamples(word),
+    'Examples': '', // Example lists are now part of Definitions.
     'Source': word.sourceUrl,
   };
 }

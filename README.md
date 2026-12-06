@@ -82,7 +82,7 @@ The fastest way to get words into Anki:
 3. In the extension popup, select words and click **Send to Anki**
 4. The extension automatically creates the "Anki Dict" deck and note type on first sync
 
-Cards include: word, UK/US pronunciation with audio buttons, definitions, examples, and source link.
+Cards include the word, UK/US pronunciation with audio buttons, definitions, and a source link. Both AnkiConnect and CSV exports put up to three examples directly below each definition. The separate `Examples` field stays empty on new exports but remains part of the note type so older cards still display their examples.
 
 ### Exporting as CSV
 

@@ -2,6 +2,7 @@ import type { WordEntry } from './types';
 import { escapeHtml } from './utils';
 
 const DEFAULT_TAGS = ['cambridge-dictionary', 'anki-dict-extension'];
+const MAX_EXAMPLES_PER_DEFINITION = 3;
 
 export function generateAnkiCSV(words: WordEntry[], tags: string[] = DEFAULT_TAGS): string {
   const header = [
@@ -29,17 +30,14 @@ function formatWordRow(word: WordEntry): string {
   const ukAudio = getFullAudioUrl(word.pronunciations.uk?.audioUrl);
   const usAudio = getFullAudioUrl(word.pronunciations.us?.audioUrl);
 
-  const definitions = formatDefinitions(word);
-  const examples = formatExamples(word);
-
   const fields = [
     word.word,
     ukPron,
     usPron,
     ukAudio,
     usAudio,
-    escapeCSVField(definitions),
-    escapeCSVField(examples),
+    escapeCSVField(formatDefinitions(word)),
+    '', // Keep the legacy Examples column in the Anki field order.
     word.sourceUrl
   ];
 
@@ -63,25 +61,15 @@ export function formatDefinitions(word: WordEntry): string {
 
       parts.push(`<br>${escapeHtml(def.meaning)}`);
 
-      return parts.join('');
+      const examples = def.examples.slice(0, MAX_EXAMPLES_PER_DEFINITION);
+      if (examples.length > 0) {
+        const listItems = examples.map(ex => `<li>${escapeHtml(ex)}</li>`).join('');
+        parts.push(`<div class="ad-examples"><ul>${listItems}</ul></div>`);
+      }
+
+      return `<div>${parts.join('')}</div>`;
     })
-    .join('<br><br>');
-}
-
-export function formatExamples(word: WordEntry): string {
-  const allExamples = word.definitions
-    .flatMap(def => def.examples)
-    .slice(0, 5);
-
-  if (allExamples.length === 0) {
-    return '';
-  }
-
-  const listItems = allExamples
-    .map(ex => `<li>${escapeHtml(ex)}</li>`)
-    .join('');
-
-  return `<ul>${listItems}</ul>`;
+    .join('<br>');
 }
 
 function escapeCSVField(text: string): string {

@@ -125,6 +125,18 @@ describe("addNotes", () => {
     expect(note.fields["British Audio"]).toBe("https://dictionary.cambridge.org/media/english/uk_pron/test.mp3");
   });
 
+  it("sends each example with its definition without duplicating examples in a separate field", async () => {
+    handlers.canAddNotes = () => [true];
+    const word = makeWord();
+    word.definitions.push({ partOfSpeech: "verb", meaning: "to see whether something works", examples: ["test the alarm"] });
+
+    await addNotes([word], { mediaAudio: false });
+
+    const [{ fields }] = sentNotes();
+    expect(fields.Definitions).toMatch(/someone knows.*<li>a driving test<\/li>.*something works.*<li>test the alarm<\/li>/);
+    expect(fields.Examples).toBe("");
+  });
+
   it("counts notes Anki rejects as failed", async () => {
     handlers.canAddNotes = () => [true, true];
     handlers.addNotes = () => [1, null];
